@@ -39,18 +39,18 @@ export async function setupBot(token, allowedUserIds) {
     // Middleware to check allowed users
     bot.use(async (ctx, next) => {
         const userId = String(ctx.from.id);
-        //if (allowedUserIds.includes(userId)) {
-        // Update commands for this user if not done yet this session
-        if (!updatedUsers.has(userId)) {
-            await updateUserCommands(userId);
-            updatedUsers.add(userId);
+        if (allowedUserIds.includes(userId)) {
+            // Update commands for this user if not done yet this session
+            if (!updatedUsers.has(userId)) {
+                await updateUserCommands(userId);
+                updatedUsers.add(userId);
+            }
+            return next();
+        } else {
+            console.log(`Unauthorized access attempt from: ${userId}`);
+            // Optional: Reply to unauthorized user
+            await ctx.reply(`Access denied for ${userId}`);
         }
-        return next();
-        //} else {
-        //    console.log(`Unauthorized access attempt from: ${userId}`);
-        // Optional: Reply to unauthorized user
-        //    await ctx.reply(`Access denied for ${userId}`);
-        //}
     });
 
     bot.command('new', async (ctx) => {
